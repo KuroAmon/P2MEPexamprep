@@ -69,33 +69,47 @@
                             </svg>
                         </div>
                         <div>
-                            <h1 class="text-lg font-bold text-slate-800 leading-tight">ExamPrep</h1>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-lg font-bold text-slate-800 leading-tight">ExamPrep</h1>
+                                <span id="student-mode-badge" class="hidden px-2 py-0.5 bg-emerald-100 text-emerald-700 text-[11px] font-semibold rounded-full">โหมดนักเรียน</span>
+                            </div>
                             <p class="text-xs text-slate-500">คลังข้อสอบออนไลน์ & วิเคราะห์คะแนน</p>
                         </div>
                     </div>
+                    <button id="btn-copy-student-link-mobile" onclick="copyStudentLink()" class="sm:hidden px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-colors">
+                        <span>🔗 ลิงก์นักเรียน</span>
+                    </button>
                 </div>
 
                 <!-- Navigation Tabs -->
-                <nav class="flex bg-slate-100 p-1 rounded-xl gap-1 overflow-x-auto">
-                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
+                <div class="flex items-center gap-2">
+                    <nav class="flex flex-1 sm:flex-none bg-slate-100 p-1 rounded-xl gap-1 overflow-x-auto">
+                        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                            <span>สถิติและวิเคราะห์</span>
+                        </button>
+                        <button onclick="switchTab('exam')" id="nav-exam" class="nav-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                            <span>ทำข้อสอบ</span>
+                        </button>
+                        <button onclick="switchTab('bank')" id="nav-bank" class="nav-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                            </svg>
+                            <span>คลังข้อสอบ</span>
+                        </button>
+                    </nav>
+                    <button id="btn-copy-student-link" onclick="copyStudentLink()" title="คัดลอกลิงก์เฉพาะสำหรับนักเรียน (ซ่อนแท็บคลังข้อสอบ)" class="hidden sm:flex items-center gap-1.5 px-3.5 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                         </svg>
-                        <span>สถิติและวิเคราะห์</span>
+                        <span>ลิงก์นักเรียน</span>
                     </button>
-                    <button onclick="switchTab('exam')" id="nav-exam" class="nav-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                        </svg>
-                        <span>ทำข้อสอบ</span>
-                    </button>
-                    <button onclick="switchTab('bank')" id="nav-bank" class="nav-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                        </svg>
-                        <span>คลังข้อสอบ</span>
-                    </button>
-                </nav>
+                </div>
             </div>
         </div>
     </header>
@@ -121,7 +135,7 @@
                         </svg>
                         เริ่มทำข้อสอบเลย
                     </button>
-                    <button onclick="confirmResetData()" class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-sm font-medium rounded-xl transition-colors">
+                    <button onclick="confirmResetData()" id="btn-reset-sample" class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-sm font-medium rounded-xl transition-colors">
                         รีเซ็ตข้อมูลตัวอย่าง
                     </button>
                 </div>
@@ -256,6 +270,27 @@
                 </div>
 
                 <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                    <!-- Student Profile Info -->
+                    <div class="p-4 bg-indigo-50/60 rounded-xl border border-indigo-100 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm font-semibold text-indigo-950 flex items-center gap-1.5">
+                                <span>👤 ข้อมูลผู้เข้าสอบ</span>
+                                <span id="student-name-required-mark" class="hidden text-xs font-medium text-rose-600">(จำเป็นต้องกรอก)</span>
+                            </label>
+                            <span class="text-[11px] text-indigo-600">แสดงบนหน้าสรุปคะแนนสำหรับส่งครู</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="setup-student-name" class="block text-xs font-medium text-slate-600 mb-1">ชื่อ-นามสกุล</label>
+                                <input type="text" id="setup-student-name" placeholder="เช่น ด.ช. สมชาย ใจดี" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label for="setup-student-class" class="block text-xs font-medium text-slate-600 mb-1">ชั้นเรียน / เลขที่ (ไม่บังคับ)</label>
+                                <input type="text" id="setup-student-class" placeholder="เช่น ม.3/1 เลขที่ 12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Subject Selection -->
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-2">1. เลือกรายวิชา / หมวดหมู่</label>
@@ -339,10 +374,10 @@
             <!-- 2.2 Active Exam Screen -->
             <div id="exam-active" class="hidden space-y-5">
                 <!-- Top Bar: Mode, Progress, Timer -->
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 flex-wrap">
                         <span id="active-mode-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">โหมดฝึกหัด</span>
                         <span id="active-subject-label" class="text-sm font-medium text-slate-600">ทุกวิชา</span>
+                        <span id="active-student-badge" class="hidden px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
                     </div>
                     <div class="flex items-center gap-4">
                         <div class="flex items-center gap-1.5 text-sm font-semibold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl">
@@ -447,6 +482,7 @@
                     <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 text-3xl mb-1" id="result-emoji">🎉</div>
                     <h2 class="text-2xl font-bold text-slate-800">สรุปผลการทำข้อสอบ</h2>
                     <p id="result-subtitle" class="text-sm text-slate-500"></p>
+                    <div id="res-student-info" class="hidden inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-100 text-sm text-indigo-900 font-medium"></div>
 
                     <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto pt-4">
                         <div class="p-4 bg-slate-50 rounded-xl">
@@ -885,7 +921,8 @@
             QUESTIONS: 'examprep_questions_v2',
             HISTORY: 'examprep_history_v2',
             WRONG: 'examprep_wrong_v2',
-            REMOTE_SIG: 'examprep_remote_sig_v2'
+            REMOTE_SIG: 'examprep_remote_sig_v2',
+            STUDENT_PROFILE: 'examprep_student_profile_v2'
         };
 
         const OPTION_LABELS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
@@ -896,6 +933,7 @@
         let history = [];
         let wrongIds = [];
         let currentTab = 'dashboard';
+        let isStudentMode = false;
 
         // Active Exam State
         let examState = null;
@@ -911,12 +949,88 @@
 
         // --- 3. INITIALIZATION & STORAGE ---
         function initApp() {
+            const urlParams = new URLSearchParams(window.location.search);
+            isStudentMode = urlParams.get('mode') === 'student' || window.location.hash === '#student';
+
             loadData();
+            loadStudentProfile();
+            applyStudentModeUI();
             setupImageUploadEvents();
             renderDynamicOptions(['', '', '', ''], 0);
-            switchTab('dashboard');
+            switchTab(isStudentMode ? 'exam' : 'dashboard');
             // Auto-sync from questions.json if hosted alongside index.html
             syncFromQuestionsJson(false);
+        }
+
+        function applyStudentModeUI() {
+            if (!isStudentMode) return;
+            const hideIds = ['nav-bank', 'btn-copy-student-link', 'btn-copy-student-link-mobile', 'btn-reset-sample'];
+            hideIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const badge = document.getElementById('student-mode-badge');
+            if (badge) badge.classList.remove('hidden');
+            const reqMark = document.getElementById('student-name-required-mark');
+            if (reqMark) reqMark.classList.remove('hidden');
+        }
+
+        function loadStudentProfile() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEYS.STUDENT_PROFILE);
+                if (!saved) return;
+                const profile = JSON.parse(saved);
+                const nameEl = document.getElementById('setup-student-name');
+                const classEl = document.getElementById('setup-student-class');
+                if (nameEl && profile.name) nameEl.value = profile.name;
+                if (classEl && profile.classInfo) classEl.value = profile.classInfo;
+            } catch (e) {
+                // Ignore profile load errors
+            }
+        }
+
+        function saveStudentProfile(name, classInfo) {
+            try {
+                localStorage.setItem(STORAGE_KEYS.STUDENT_PROFILE, JSON.stringify({ name, classInfo }));
+            } catch (e) {
+                // Ignore profile save errors
+            }
+        }
+
+        function copyStudentLink() {
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('mode', 'student');
+                url.hash = '';
+                const studentUrl = url.toString();
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(studentUrl).then(() => {
+                        showToast('คัดลอกลิงก์สำหรับนักเรียนแล้ว! (ซ่อนแท็บคลังข้อสอบอัตโนมัติ)');
+                    }).catch(() => fallbackCopyText(studentUrl));
+                } else {
+                    fallbackCopyText(studentUrl);
+                }
+            } catch (e) {
+                showToast('ไม่สามารถสร้างลิงก์ได้ในโหมดนี้ กรุณาเปิดผ่าน GitHub Pages', 'error');
+            }
+        }
+
+        function fallbackCopyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('คัดลอกลิงก์สำหรับนักเรียนแล้ว! (ซ่อนแท็บคลังข้อสอบอัตโนมัติ)');
+            } catch (err) {
+                showToast('กรุณาเติม ?mode=student ต่อท้ายลิงก์เว็บของคุณเพื่อส่งให้นักเรียน', 'info');
+            }
+            document.body.removeChild(ta);
         }
 
         function loadData() {
@@ -1091,6 +1205,9 @@
 
         // --- 4. NAVIGATION & UTILITIES ---
         function switchTab(tabName) {
+            if (isStudentMode && tabName === 'bank') {
+                return;
+            }
             // Warn if leaving an active exam
             if (currentTab === 'exam' && examState && !examState.finished && tabName !== 'exam') {
                 openModal(
@@ -1347,10 +1464,13 @@
                 const scoreColor = h.percent >= 80 ? 'bg-emerald-50 text-emerald-700' :
                                    h.percent >= 60 ? 'bg-amber-50 text-amber-700' :
                                    'bg-rose-50 text-rose-700';
+                const studentSubtext = h.studentName
+                    ? `<div class="text-xs text-slate-500 font-normal mt-0.5">👤 ${escapeHtml(h.studentName)}${h.studentClass ? ` (${escapeHtml(h.studentClass)})` : ''}</div>`
+                    : '';
                 return `
                     <tr class="hover:bg-slate-50/70 transition-colors">
                         <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${formatDateThai(h.date)}</td>
-                        <td class="py-3 px-4 font-medium text-slate-800">${escapeHtml(h.subject)}</td>
+                        <td class="py-3 px-4 font-medium text-slate-800">${escapeHtml(h.subject)}${studentSubtext}</td>
                         <td class="py-3 px-4 text-slate-600">
                             <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">${getModeLabel(h.mode)}</span>
                         </td>
@@ -1477,6 +1597,19 @@
         }
 
         function startExam() {
+            const studentName = (document.getElementById('setup-student-name')?.value || '').trim();
+            const studentClass = (document.getElementById('setup-student-class')?.value || '').trim();
+
+            if (isStudentMode && !studentName) {
+                showToast('กรุณากรอกชื่อ-นามสกุลก่อนเริ่มทำข้อสอบ', 'error');
+                document.getElementById('setup-student-name')?.focus();
+                return;
+            }
+
+            if (studentName || studentClass) {
+                saveStudentProfile(studentName, studentClass);
+            }
+
             const subject = document.getElementById('setup-subject').value;
             const mode = document.querySelector('input[name="exam-mode"]:checked')?.value || 'practice';
             const minutes = Math.max(1, parseInt(document.getElementById('setup-minutes').value) || 10);
@@ -1516,6 +1649,8 @@
             examState = {
                 mode,
                 subjectLabel: subject === 'all' ? 'ทุกวิชา' : subject,
+                studentName,
+                studentClass,
                 questions: pool,
                 answers: new Array(pool.length).fill(null),
                 bookmarks: new Set(),
@@ -1532,6 +1667,16 @@
 
             document.getElementById('active-mode-badge').textContent = getModeLabel(mode);
             document.getElementById('active-subject-label').textContent = examState.subjectLabel;
+
+            const activeStudentBadge = document.getElementById('active-student-badge');
+            if (activeStudentBadge) {
+                if (studentName) {
+                    activeStudentBadge.textContent = `👤 ${studentName}${studentClass ? ` (${studentClass})` : ''}`;
+                    activeStudentBadge.classList.remove('hidden');
+                } else {
+                    activeStudentBadge.classList.add('hidden');
+                }
+            }
 
             startExamTimer();
             renderCurrentQuestion();
@@ -1804,6 +1949,8 @@
                 id: 'h_' + Date.now(),
                 date: new Date().toISOString(),
                 subject: examState.subjectLabel,
+                studentName: examState.studentName || '',
+                studentClass: examState.studentClass || '',
                 mode: examState.mode,
                 score,
                 total,
@@ -1823,6 +1970,17 @@
 
             document.getElementById('result-emoji').textContent = percent >= 80 ? '🏆' : percent >= 60 ? '👍' : '💪';
             document.getElementById('result-subtitle').textContent = `${examState.subjectLabel} • ${getModeLabel(examState.mode)}`;
+
+            const studentInfoEl = document.getElementById('res-student-info');
+            if (studentInfoEl) {
+                if (examState.studentName) {
+                    studentInfoEl.innerHTML = `<span>👤 ${escapeHtml(examState.studentName)}</span>${examState.studentClass ? `<span class="text-indigo-400">•</span><span>${escapeHtml(examState.studentClass)}</span>` : ''}<span class="text-indigo-400">•</span><span class="text-xs text-indigo-600">${formatDateThai(attemptRecord.date)}</span>`;
+                    studentInfoEl.classList.remove('hidden');
+                } else {
+                    studentInfoEl.classList.add('hidden');
+                }
+            }
+
             document.getElementById('res-score').textContent = `${score}/${total}`;
             document.getElementById('res-percent').textContent = `${percent}%`;
             document.getElementById('res-time').textContent = formatDuration(examState.elapsedSec);
