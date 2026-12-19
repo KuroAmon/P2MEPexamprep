@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamPrep - ระบบคลังข้อสอบออนไลน์และทบทวนก่อนสอบ</title>
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        /* Smooth fade animation */
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+                <!-- Brand Logo -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-lg font-bold text-slate-800 leading-tight">ExamPrep</h1>
+                            <p class="text-xs text-slate-500">คลังข้อสอบออนไลน์ & วิเคราะห์คะแนน</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex bg-slate-100 p-1 rounded-xl gap-1 overflow-x-auto">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                        <span>สถิติและวิเคราะห์</span>
+                    </button>
+                    <button onclick="switchTab('exam')" id="nav-exam" class="nav-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                        <span>ทำข้อสอบ</span>
+                    </button>
+                    <button onclick="switchTab('bank')" id="nav-bank" class="nav-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                        <span>คลังข้อสอบ</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: DASHBOARD (สถิติและวิเคราะห์คะแนน)                  -->
+        <!-- ========================================================= -->
+        <section id="tab-dashboard" class="tab-content fade-in space-y-6">
+            <!-- Header & Action Buttons -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">ภาพรวมสถิติการทบทวน</h2>
+                    <p class="text-sm text-slate-500">ติดตามพัฒนาการคะแนนและวิเคราะห์วิชาที่ควรทบทวนเพิ่มเติม</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="switchTab('exam')" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition-colors flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        เริ่มทำข้อสอบเลย
+                    </button>
+                    <button onclick="confirmResetData()" class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-sm font-medium rounded-xl transition-colors">
+                        รีเซ็ตข้อมูลตัวอย่าง
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Summary Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs sm:text-sm font-medium text-slate-500">ข้อสอบในคลัง</span>
+                        <span class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+                        </span>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-bold text-slate-800" id="stat-total-questions">0</div>
+                    <div class="text-xs text-slate-400 mt-1" id="stat-total-subjects">0 รายวิชา</div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs sm:text-sm font-medium text-slate-500">จำนวนครั้งที่สอบ</span>
+                        <span class="p-2 bg-sky-50 text-sky-600 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+                        </span>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-bold text-slate-800" id="stat-total-attempts">0</div>
+                    <div class="text-xs text-slate-400 mt-1">บันทึกประวัติอัตโนมัติ</div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs sm:text-sm font-medium text-slate-500">คะแนนเฉลี่ย</span>
+                        <span class="p-2 bg-amber-50 text-amber-600 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+                        </span>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-bold text-slate-800" id="stat-avg-score">0%</div>
+                    <div class="text-xs text-slate-400 mt-1">จากทุกครั้งที่ทำข้อสอบ</div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs sm:text-sm font-medium text-slate-500">คะแนนสูงสุด</span>
+                        <span class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
+                        </span>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-bold text-emerald-600" id="stat-max-score">0%</div>
+                    <div class="text-xs text-slate-400 mt-1">สถิติที่ดีที่สุดของคุณ</div>
+                </div>
+            </div>
+
+            <!-- Weakness Alert Banner -->
+            <div id="weakness-alert" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                    <div class="p-2 bg-amber-100 text-amber-600 rounded-xl shrink-0 mt-0.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-amber-900">แนะนำวิชาที่ควรทบทวนเพิ่มเติม (คะแนนต่ำกว่า 70%)</h3>
+                        <p id="weakness-alert-text" class="text-sm text-amber-700 mt-0.5"></p>
+                    </div>
+                </div>
+                <button onclick="quickReviewWrong()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-medium rounded-xl whitespace-nowrap transition-colors">
+                    ซ่อมข้อที่เคยผิด
+                </button>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Line Chart: Score Trend -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="text-base font-semibold text-slate-800 mb-1">พัฒนาการคะแนนสอบย้อนหลัง</h3>
+                    <p class="text-xs text-slate-500 mb-4">เปอร์เซ็นต์คะแนนที่ได้ในแต่ละครั้ง</p>
+                    <div class="relative h-64 w-full">
+                        <canvas id="scoreTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Horizontal Bar Chart: Subject Accuracy -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="text-base font-semibold text-slate-800 mb-1">วิเคราะห์จุดอ่อนแยกตามวิชา</h3>
+                    <p class="text-xs text-slate-500 mb-4">เปอร์เซ็นต์ความถูกต้องเฉลี่ยในแต่ละหมวดหมู่</p>
+                    <div class="relative h-64 w-full">
+                        <canvas id="subjectAccuracyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Exam History Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-semibold text-slate-800">ประวัติการทำข้อสอบล่าสุด</h3>
+                        <p class="text-xs text-slate-500">แสดงรายการสอบทั้งหมดที่บันทึกไว้</p>
+                    </div>
+                    <button onclick="confirmClearHistory()" class="text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-1.5 rounded-lg transition-colors self-start sm:self-auto">
+                        ล้างประวัติการสอบทั้งหมด
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                                <th class="py-3 px-4 font-medium">วันที่ / เวลา</th>
+                                <th class="py-3 px-4 font-medium">รายวิชา</th>
+                                <th class="py-3 px-4 font-medium">โหมดการสอบ</th>
+                                <th class="py-3 px-4 font-medium text-center">คะแนน</th>
+                                <th class="py-3 px-4 font-medium text-right">เวลาที่ใช้</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: EXAM ENGINE (ทำข้อสอบออนไลน์)                       -->
+        <!-- ========================================================= -->
+        <section id="tab-exam" class="tab-content hidden fade-in">
+
+            <!-- 2.1 Exam Setup Screen -->
+            <div id="exam-setup" class="max-w-3xl mx-auto space-y-6">
+                <div class="text-center space-y-2">
+                    <h2 class="text-2xl font-bold text-slate-800">ตั้งค่าการทำข้อสอบ</h2>
+                    <p class="text-sm text-slate-500">เลือกรายวิชาและรูปแบบการสอบที่ต้องการทบทวน</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                    <!-- Subject Selection -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">1. เลือกรายวิชา / หมวดหมู่</label>
+                        <select id="setup-subject" onchange="updateSetupQuestionCount()" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white text-slate-800 text-sm">
+                            <!-- Populated by JS -->
+                        </select>
+                        <p id="setup-available-info" class="text-xs text-slate-500 mt-1.5"></p>
+                    </div>
+
+                    <!-- Exam Mode Selection -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-3">2. เลือกโหมดการสอบ</label>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <!-- Practice Mode -->
+                            <label class="cursor-pointer">
+                                <input type="radio" name="exam-mode" value="practice" checked onchange="toggleMockOptions()" class="peer sr-only">
+                                <div class="h-full p-4 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/50 hover:border-slate-300 transition-all">
+                                    <div class="flex items-center gap-2 mb-1.5">
+                                        <span class="text-lg">📖</span>
+                                        <span class="font-semibold text-slate-800 text-sm">โหมดฝึกหัด</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 leading-relaxed">ตอบแล้วรู้ผลถูก/ผิดพร้อมคำอธิบายเฉลยทันที เหมาะสำหรับอ่านทบทวน</p>
+                                </div>
+                            </label>
+
+                            <!-- Mock Exam Mode -->
+                            <label class="cursor-pointer">
+                                <input type="radio" name="exam-mode" value="mock" onchange="toggleMockOptions()" class="peer sr-only">
+                                <div class="h-full p-4 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/50 hover:border-slate-300 transition-all">
+                                    <div class="flex items-center gap-2 mb-1.5">
+                                        <span class="text-lg">⏱️</span>
+                                        <span class="font-semibold text-slate-800 text-sm">จำลองสอบจริง</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 leading-relaxed">จับเวลาถอยหลัง สุ่มลำดับข้อและตัวเลือกได้ ตรวจคะแนนตอนส่งข้อสอบ</p>
+                                </div>
+                            </label>
+
+                            <!-- Review Wrong Answers Mode -->
+                            <label class="cursor-pointer">
+                                <input type="radio" name="exam-mode" value="wrong" onchange="toggleMockOptions()" class="peer sr-only">
+                                <div class="h-full p-4 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/50 hover:border-slate-300 transition-all">
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-lg">🎯</span>
+                                            <span class="font-semibold text-slate-800 text-sm">ซ่อมข้อผิด</span>
+                                        </div>
+                                        <span id="wrong-count-badge" class="px-2 py-0.5 text-xs font-semibold bg-rose-100 text-rose-700 rounded-full">0 ข้อ</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 leading-relaxed">ดึงเฉพาะข้อที่เคยตอบผิดมาทำซ้ำเพื่อปิดจุดอ่อน</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Extra Options (for Mock Mode) -->
+                    <div id="mock-options-box" class="hidden p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">เวลาทำข้อสอบ (นาที)</label>
+                                <input type="number" id="setup-minutes" value="10" min="1" max="180" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div class="flex items-center pt-4 sm:pt-5">
+                                <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                                    <input type="checkbox" id="setup-shuffle" checked class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                                    <span class="text-sm text-slate-700 font-medium">สุ่มลำดับข้อสอบและตัวเลือกอัตโนมัติ</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Start Button -->
+                    <button onclick="startExam()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2">
+                        <span>เริ่มทำข้อสอบ</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2.2 Active Exam Screen -->
+            <div id="exam-active" class="hidden space-y-5">
+                <!-- Top Bar: Mode, Progress, Timer -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <span id="active-mode-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">โหมดฝึกหัด</span>
+                        <span id="active-subject-label" class="text-sm font-medium text-slate-600">ทุกวิชา</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-1.5 text-sm font-semibold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span id="exam-timer">00:00</span>
+                        </div>
+                        <button onclick="confirmExitExam()" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-2 py-1 rounded-lg transition-colors">
+                            ออกจากการสอบ
+                        </button>
+                    </div>
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div id="exam-progress-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Main Exam Layout: Question Card + Navigator -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Question Card (2 cols) -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+                            <!-- Question Header -->
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span id="q-number-badge" class="px-3 py-1 bg-slate-800 text-white text-xs font-bold rounded-lg">ข้อที่ 1 / 10</span>
+                                    <span id="q-subject-badge" class="px-2.5 py-1 bg-slate-100 text-slate-600 text-xs font-medium rounded-lg">วิชา</span>
+                                </div>
+                                <button onclick="toggleBookmark()" id="btn-bookmark" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                                    </svg>
+                                    <span id="bookmark-text">คั่นหน้าไว้</span>
+                                </button>
+                            </div>
+
+                            <!-- Question Text -->
+                            <div id="q-text" class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed"></div>
+
+                            <!-- Question Image (if any) -->
+                            <div id="q-image-container" class="hidden">
+                                <div class="relative inline-block group cursor-zoom-in rounded-xl overflow-hidden border border-slate-200 bg-slate-50" onclick="openLightbox(document.getElementById('q-image-preview').src)">
+                                    <img id="q-image-preview" src="" alt="รูปภาพประกอบโจทย์" class="max-h-72 w-auto object-contain mx-auto">
+                                    <div class="absolute bottom-2 right-2 bg-slate-900/70 text-white text-xs px-2.5 py-1 rounded-lg flex items-center gap-1 opacity-90 group-hover:opacity-100 transition-opacity">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" /></svg>
+                                        <span>คลิกเพื่อขยาย</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Options List -->
+                            <div id="q-options" class="space-y-3">
+                                <!-- Rendered by JS -->
+                            </div>
+
+                            <!-- Instant Explanation Box (Practice / Wrong Mode) -->
+                            <div id="q-explanation-box" class="hidden p-4 rounded-xl border text-sm space-y-1.5 fade-in">
+                                <div id="q-explanation-title" class="font-semibold"></div>
+                                <p id="q-explanation-text" class="text-slate-700 leading-relaxed"></p>
+                            </div>
+                        </div>
+
+                        <!-- Navigation Buttons -->
+                        <div class="flex items-center justify-between gap-3">
+                            <button onclick="prevQuestion()" id="btn-prev" class="px-5 py-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                                ← ข้อก่อนหน้า
+                            </button>
+                            <div class="flex gap-2">
+                                <button onclick="nextQuestion()" id="btn-next" class="px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium transition-colors shadow-sm">
+                                    ข้อถัดไป →
+                                </button>
+                                <button onclick="confirmSubmitExam()" id="btn-submit-exam" class="px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition-colors shadow-sm">
+                                    ส่งข้อสอบ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question Navigator Sidebar (1 col) -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-semibold text-slate-800">แผนผังข้อสอบ</h3>
+                            <span id="nav-answered-count" class="text-xs text-slate-500">ตอบแล้ว 0/0</span>
+                        </div>
+                        <div id="question-navigator" class="grid grid-cols-5 gap-2">
+                            <!-- Rendered by JS -->
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-3 text-xs text-slate-500">
+                            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span> ตอบแล้ว</div>
+                            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-amber-400 bg-amber-50 inline-block"></span> คั่นหน้า</div>
+                            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> ยังไม่ตอบ</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2.3 Exam Result Screen -->
+            <div id="exam-result" class="hidden max-w-4xl mx-auto space-y-6 fade-in">
+                <!-- Score Summary Card -->
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm text-center space-y-4">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 text-3xl mb-1" id="result-emoji">🎉</div>
+                    <h2 class="text-2xl font-bold text-slate-800">สรุปผลการทำข้อสอบ</h2>
+                    <p id="result-subtitle" class="text-sm text-slate-500"></p>
+
+                    <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto pt-4">
+                        <div class="p-4 bg-slate-50 rounded-xl">
+                            <div class="text-xs text-slate-500 mb-1">คะแนนที่ได้</div>
+                            <div class="text-2xl font-bold text-indigo-600" id="res-score">0/0</div>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl">
+                            <div class="text-xs text-slate-500 mb-1">คิดเป็นร้อยละ</div>
+                            <div class="text-2xl font-bold text-emerald-600" id="res-percent">0%</div>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl">
+                            <div class="text-xs text-slate-500 mb-1">เวลาที่ใช้</div>
+                            <div class="text-2xl font-bold text-slate-700" id="res-time">00:00</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3 pt-4">
+                        <button onclick="resetToExamSetup()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl transition-colors">
+                            ทำข้อสอบชุดใหม่
+                        </button>
+                        <button onclick="switchTab('dashboard')" class="px-5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium rounded-xl transition-colors">
+                            ดูกราฟสถิติ Dashboard
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Detailed Review List -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <h3 class="text-lg font-bold text-slate-800">เฉลยละเอียดทุกข้อ</h3>
+                        <div class="flex gap-2">
+                            <button onclick="filterResultReview('all')" id="filter-res-all" class="res-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white">ทั้งหมด</button>
+                            <button onclick="filterResultReview('wrong')" id="filter-res-wrong" class="res-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">เฉพาะข้อที่ผิด</button>
+                            <button onclick="filterResultReview('bookmarked')" id="filter-res-bookmarked" class="res-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">ที่คั่นหน้าไว้</button>
+                        </div>
+                    </div>
+                    <div id="result-review-list" class="space-y-4">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: QUESTION BANK (คลังข้อสอบ / เพิ่มข้อสอบ)            -->
+        <!-- ========================================================= -->
+        <section id="tab-bank" class="tab-content hidden fade-in space-y-6">
+            <!-- Header & Import/Export -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">คลังข้อสอบทั้งหมด</h2>
+                    <p class="text-sm text-slate-500">เพิ่ม แก้ไข ค้นหา และสำรองข้อมูลข้อสอบของคุณ</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="syncFromQuestionsJson(true)" class="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-medium rounded-xl transition-colors flex items-center gap-1.5" title="ดึงข้อสอบล่าสุดจากไฟล์ questions.json บนเซิร์ฟเวอร์">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                        ซิงก์ questions.json
+                    </button>
+                    <button onclick="exportQuestionsJSON()" class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium rounded-xl transition-colors flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                        Export questions.json
+                    </button>
+                    <label class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                        Import JSON
+                        <input type="file" id="import-json-input" accept=".json" onchange="importQuestionsJSON(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- GitHub Pages Auto-Sync Info Bar -->
+            <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div class="flex items-start gap-2.5">
+                    <span class="text-base leading-none mt-0.5">☁️</span>
+                    <div class="text-indigo-900 leading-relaxed">
+                        <span class="font-semibold">วิธีอัปเดตคลังข้อสอบให้ทุกอุปกรณ์เห็นตรงกัน (GitHub Pages):</span>
+                        เพิ่ม/แก้ไขข้อสอบในหน้านี้ให้เรียบร้อย → กด <strong>Export questions.json</strong> → อัปโหลดไฟล์วางคู่กับ <code class="px-1.5 py-0.5 bg-white rounded border border-indigo-200 font-mono text-[11px]">index.html</code> บน GitHub
+                    </div>
+                </div>
+                <span id="remote-sync-status" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 font-medium self-start sm:self-auto">
+                    กำลังตรวจสอบ questions.json...
+                </span>
+            </div>
+
+            <!-- Storage Meter Bar -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-slate-100 text-slate-600 rounded-xl">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" /></svg>
+                    </div>
+                    <div>
+                        <div class="text-xs font-semibold text-slate-700">พื้นที่จัดเก็บข้อมูลบนเบราว์เซอร์ (localStorage)</div>
+                        <div id="storage-meter-text" class="text-xs text-slate-500">ใช้งานไป 0 KB / 5,000 KB (0%)</div>
+                    </div>
+                </div>
+                <div class="w-full sm:w-64 bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="storage-meter-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Add / Edit Question Form (5 cols) -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm sticky top-24">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 id="form-title" class="text-base font-bold text-slate-800">เพิ่มข้อสอบใหม่</h3>
+                            <button onclick="resetQuestionForm()" id="btn-cancel-edit" class="hidden text-xs font-medium text-slate-500 hover:text-slate-700">ยกเลิกการแก้ไข</button>
+                        </div>
+                        <form id="question-form" onsubmit="saveQuestion(event)" class="space-y-4">
+                            <input type="hidden" id="edit-question-id">
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">รายวิชา / หมวดหมู่ *</label>
+                                <input type="text" id="q-input-subject" list="subject-datalist" required placeholder="เช่น ภาษาอังกฤษ, คณิตศาสตร์พื้นฐาน" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                <datalist id="subject-datalist"></datalist>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">คำถาม *</label>
+                                <textarea id="q-input-text" rows="3" required placeholder="พิมพ์โจทย์คำถามที่นี่..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                            </div>
+
+                            <!-- Image Upload Area (Click / Drag & Drop / Paste) -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">รูปภาพประกอบโจทย์ (ไม่บังคับ)</label>
+                                <input type="hidden" id="q-input-image-data">
+                                <div id="image-dropzone" onclick="document.getElementById('q-input-image-file').click()" class="border-2 border-dashed border-slate-300 hover:border-indigo-400 bg-slate-50 hover:bg-indigo-50/30 rounded-xl p-4 text-center cursor-pointer transition-colors">
+                                    <input type="file" id="q-input-image-file" accept="image/jpeg,image/png,image/webp" onchange="handleImageSelect(event)" class="hidden">
+                                    <div id="image-upload-placeholder" class="space-y-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 mx-auto text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                                        <p class="text-xs font-medium text-slate-600">คลิกเลือกรูป, ลากไฟล์มาวาง หรือกด <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[10px]">Ctrl+V</kbd></p>
+                                        <p class="text-[11px] text-slate-400">รองรับ JPEG, PNG, WebP (บีบอัดอัตโนมัติไม่เกิน 800px)</p>
+                                    </div>
+                                    <div id="image-preview-box" class="hidden space-y-2">
+                                        <img id="form-image-preview" src="" alt="ตัวอย่างรูปภาพ" class="max-h-40 mx-auto rounded-lg border border-slate-200 bg-white object-contain">
+                                        <div class="flex items-center justify-between text-xs pt-1">
+                                            <span id="form-image-size" class="text-emerald-600 font-medium"></span>
+                                            <div class="flex gap-2">
+                                                <button type="button" onclick="event.stopPropagation(); document.getElementById('q-input-image-file').click()" class="text-indigo-600 hover:underline font-medium">เปลี่ยนรูป</button>
+                                                <button type="button" onclick="event.stopPropagation(); clearFormImage()" class="text-rose-600 hover:underline font-medium">ลบรูป</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <label class="block text-xs font-semibold text-slate-700">ตัวเลือกคำตอบ (เลือกข้อที่ถูกต้องด้านหน้า) *</label>
+                                    <span id="option-count-label" class="text-[11px] font-medium text-slate-500">4 / 8 ตัวเลือก</span>
+                                </div>
+
+                                <!-- Quick Presets -->
+                                <div class="flex flex-wrap items-center gap-1.5 pb-1">
+                                    <span class="text-[11px] text-slate-400">ทางลัด:</span>
+                                    <button type="button" onclick="applyOptionPreset(2)" class="px-2.5 py-1 text-[11px] font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 rounded-lg border border-slate-200 transition-colors">ถูก/ผิด (2 ตัวเลือก)</button>
+                                    <button type="button" onclick="applyOptionPreset(4)" class="px-2.5 py-1 text-[11px] font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 rounded-lg border border-slate-200 transition-colors">4 ตัวเลือก (A-D)</button>
+                                    <button type="button" onclick="applyOptionPreset(5)" class="px-2.5 py-1 text-[11px] font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 rounded-lg border border-slate-200 transition-colors">5 ตัวเลือก (A-E)</button>
+                                </div>
+
+                                <!-- Dynamic Options Container -->
+                                <div id="dynamic-options-container" class="space-y-2">
+                                    <!-- Rendered by JS -->
+                                </div>
+
+                                <!-- Add Option Button -->
+                                <button type="button" id="btn-add-option" onclick="addOptionInput()" class="w-full py-2 border border-dashed border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-600 hover:text-indigo-600 rounded-xl text-xs font-medium transition-colors flex items-center justify-center gap-1.5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+                                    <span>เพิ่มตัวเลือก</span>
+                                </button>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">คำอธิบายเฉลยละเอียด *</label>
+                                <textarea id="q-input-explanation" rows="3" required placeholder="อธิบายเหตุผลว่าทำไมข้อนี้ถึงถูก เพื่อใช้อ่านทบทวน..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                            </div>
+
+                            <button type="submit" id="btn-save-question" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm shadow-sm transition-colors">
+                                บันทึกข้อสอบลงคลัง
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Question Bank List (7 cols) -->
+                <div class="lg:col-span-7 space-y-4">
+                    <!-- Search & Filter Bar -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                            <input type="text" id="bank-search" oninput="renderQuestionBank()" placeholder="ค้นหาคำถาม หรือคำอธิบาย..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <select id="bank-filter-subject" onchange="renderQuestionBank()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">ทุกวิชา</option>
+                        </select>
+                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer select-none whitespace-nowrap">
+                            <input type="checkbox" id="bank-filter-image" onchange="renderQuestionBank()" class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                            <span class="text-xs font-medium text-slate-700">เฉพาะที่มีรูปภาพ</span>
+                        </label>
+                    </div>
+
+                    <!-- Count Info -->
+                    <div class="flex items-center justify-between px-1">
+                        <span id="bank-list-count" class="text-xs font-medium text-slate-500">แสดง 0 ข้อ</span>
+                    </div>
+
+                    <!-- Question Cards Container -->
+                    <div id="bank-question-list" class="space-y-3">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 fade-in">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-800">ยืนยันการทำรายการ</h3>
+            <p id="modal-message" class="text-sm text-slate-600 leading-relaxed"></p>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition-colors">ยกเลิก</button>
+                <button id="modal-confirm-btn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl transition-colors">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Lightbox / Zoom Modal -->
+    <div id="lightbox-modal" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/85 backdrop-blur-sm p-4 cursor-zoom-out">
+        <div class="relative max-w-4xl w-full flex flex-col items-center fade-in" onclick="event.stopPropagation()">
+            <button onclick="closeLightbox()" class="self-end mb-2 px-3 py-1.5 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-medium flex items-center gap-1 transition-colors">
+                <span>ปิดหน้าต่าง</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+            <img id="lightbox-img" src="" alt="ภาพขยาย" class="max-h-[82vh] max-w-full rounded-2xl bg-white p-2 shadow-2xl object-contain">
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT LOGIC                                          -->
+    <!-- ========================================================= -->
+    <script>
+        // --- 1. PRE-LOADED SAMPLE DATA ---
+        const SAMPLE_SVG_TRIANGLE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" width="360" height="220">
+                <rect width="360" height="220" fill="#f8fafc" rx="12"/>
+                <polygon points="80,180 280,180 80,45" fill="#e0e7ff" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round"/>
+                <rect x="80" y="162" width="18" height="18" fill="none" stroke="#4f46e5" stroke-width="2"/>
+                <text x="48" y="120" font-family="sans-serif" font-size="16" font-weight="bold" fill="#1e293b">6 ซม.</text>
+                <text x="165" y="204" font-family="sans-serif" font-size="16" font-weight="bold" fill="#1e293b">8 ซม.</text>
+                <text x="192" y="102" font-family="sans-serif" font-size="18" font-weight="bold" fill="#e11d48">c = ?</text>
+                <text x="72" y="36" font-family="sans-serif" font-size="14" font-weight="bold" fill="#475569">A</text>
+                <text x="64" y="192" font-family="sans-serif" font-size="14" font-weight="bold" fill="#475569">B</text>
+                <text x="288" y="192" font-family="sans-serif" font-size="14" font-weight="bold" fill="#475569">C</text>
+            </svg>
+        `);
+
+        const SAMPLE_SVG_CIRCUIT = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 210" width="380" height="210">
+                <rect width="380" height="210" fill="#f8fafc" rx="12"/>
+                <rect x="60" y="45" width="260" height="120" fill="none" stroke="#334155" stroke-width="3" rx="6"/>
+                <rect x="48" y="90" width="24" height="30" fill="#f8fafc"/>
+                <line x1="44" y1="98" x2="76" y2="98" stroke="#0f172a" stroke-width="3"/>
+                <line x1="52" y1="110" x2="68" y2="110" stroke="#0f172a" stroke-width="5"/>
+                <text x="16" y="108" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0f172a">12V</text>
+                <rect x="130" y="33" width="52" height="24" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" rx="4"/>
+                <text x="142" y="50" font-family="sans-serif" font-size="13" font-weight="bold" fill="#92400e">2 Ω</text>
+                <text x="147" y="25" font-family="sans-serif" font-size="12" font-weight="bold" fill="#475569">R1</text>
+                <rect x="215" y="33" width="52" height="24" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" rx="4"/>
+                <text x="227" y="50" font-family="sans-serif" font-size="13" font-weight="bold" fill="#92400e">4 Ω</text>
+                <text x="232" y="25" font-family="sans-serif" font-size="12" font-weight="bold" fill="#475569">R2</text>
+                <text x="142" y="188" font-family="sans-serif" font-size="14" font-weight="bold" fill="#4f46e5">กระแสไฟฟ้า I = ? A</text>
+            </svg>
+        `);
+
+        const DEFAULT_QUESTIONS = [
+            {
+                id: 'q1',
+                subject: 'ภาษาอังกฤษ',
+                question: 'If she _____ harder, she would have passed the final examination.',
+                options: ['studies', 'studied', 'had studied', 'would study'],
+                correctIndex: 2,
+                explanation: 'ประโยคนี้เป็น Conditional Sentence Type 3 (เหตุการณ์สมมติในอดีตที่ตรงข้ามความจริง) โครงสร้างคือ If + S + had + V.3, S + would have + V.3 ดังนั้นจึงตอบ had studied'
+            },
+            {
+                id: 'q2',
+                subject: 'ภาษาอังกฤษ',
+                question: 'The manager asked the team to _____ the meeting until next Monday due to an urgent issue.',
+                options: ['put off', 'put on', 'put out', 'put up'],
+                correctIndex: 0,
+                explanation: 'put off แปลว่า เลื่อนออกไป (postpone) ส่วน put on แปลว่า สวมใส่, put out แปลว่า ดับไฟ และ put up แปลว่า พักอาศัย/ติดตั้ง'
+            },
+            {
+                id: 'q3',
+                subject: 'ภาษาอังกฤษ',
+                question: 'Neither the teacher nor the students _____ aware of the schedule change.',
+                options: ['was', 'were', 'is', 'has been'],
+                correctIndex: 1,
+                explanation: 'โครงสร้าง Neither ... nor ... ให้ผันกริยาตามประธานตัวหลัง ในที่นี้คือ the students (พหูพจน์) จึงต้องใช้กริยาพหูพจน์คือ were'
+            },
+            {
+                id: 'q4',
+                subject: 'คณิตศาสตร์พื้นฐาน',
+                question: 'จากรูปสามเหลี่ยมมุมฉาก ABC ด้านประกอบมุมฉากยาว 6 ซม. และ 8 ซม. จงหาความยาวของด้านตรงข้ามมุมฉาก (c)',
+                image: SAMPLE_SVG_TRIANGLE,
+                options: ['9 ซม.', '10 ซม.', '12 ซม.', '14 ซม.'],
+                correctIndex: 1,
+                explanation: 'จากทฤษฎีบทพีทาโกรัส c² = a² + b² จะได้ c² = 6² + 8² = 36 + 64 = 100 ดังนั้น c = √100 = 10 ซม.'
+            },
+            {
+                id: 'q5',
+                subject: 'คณิตศาสตร์พื้นฐาน',
+                question: 'ถ้า 3x - 7 = 14 แล้ว ค่าของ 2x + 5 เท่ากับข้อใด?',
+                options: ['15', '17', '19', '21'],
+                correctIndex: 2,
+                explanation: 'จาก 3x - 7 = 14 ย้ายข้างได้ 3x = 21 ดังนั้น x = 7 นำไปแทนค่าใน 2x + 5 จะได้ 2(7) + 5 = 14 + 5 = 19'
+            },
+            {
+                id: 'q6',
+                subject: 'คณิตศาสตร์พื้นฐาน',
+                question: 'ลำดับตัวเลข 2, 6, 12, 20, 30, ... ตัวเลขถัดไปคือข้อใด?',
+                options: ['40', '42', '44', '46'],
+                correctIndex: 1,
+                explanation: 'ผลต่างระหว่างพจน์เพิ่มขึ้นทีละ 2 คือ +4, +6, +8, +10 ดังนั้นพจน์ถัดไปต้องบวก 12 ซึ่ง 30 + 12 = 42'
+            },
+            {
+                id: 'q7',
+                subject: 'คณิตศาสตร์พื้นฐาน',
+                question: 'ค่าเฉลี่ยเลขคณิตของข้อมูลชุดหนึ่งคือ 15, 20, 25, 30, 35 เท่ากับเท่าใด?',
+                options: ['22', '24', '25', '27'],
+                correctIndex: 2,
+                explanation: 'ผลรวมของข้อมูลคือ 15 + 20 + 25 + 30 + 35 = 125 หารด้วยจำนวนข้อมูล 5 ตัว จะได้ค่าเฉลี่ย = 125 / 5 = 25'
+            },
+            {
+                id: 'q8',
+                subject: 'วิทยาศาสตร์และเทคโนโลยี',
+                question: 'จากวงจรไฟฟ้าแบบอนุกรมในภาพ แหล่งจ่ายไฟ 12 โวลต์ ต่อกับตัวต้านทาน R1 = 2 Ω และ R2 = 4 Ω กระแสไฟฟ้า (I) ที่ไหลในวงจรมีค่ากี่แอมแปร์?',
+                image: SAMPLE_SVG_CIRCUIT,
+                options: ['1 แอมแปร์', '2 แอมแปร์', '3 แอมแปร์', '6 แอมแปร์'],
+                correctIndex: 1,
+                explanation: 'วงจรอนุกรมมีความต้านทานรวม Rรวม = R1 + R2 = 2 + 4 = 6 Ω จากกฎของโอห์ม I = V / R = 12 / 6 = 2 แอมแปร์'
+            },
+            {
+                id: 'q9',
+                subject: 'วิทยาศาสตร์และเทคโนโลยี',
+                question: 'ก๊าซชนิดใดที่มีปริมาณมากที่สุดในชั้นบรรยากาศของโลก?',
+                options: ['ออกซิเจน (Oxygen)', 'คาร์บอนไดออกไซด์ (Carbon Dioxide)', 'ไนโตรเจน (Nitrogen)', 'อาร์กอน (Argon)'],
+                correctIndex: 2,
+                explanation: 'บรรยากาศของโลกประกอบด้วยก๊าซไนโตรเจนมากที่สุดประมาณ 78% รองลงมาคือออกซิเจนประมาณ 21%'
+            },
+            {
+                id: 'q10',
+                subject: 'สังคมศึกษา',
+                question: 'ตามหลักเศรษฐศาสตร์ หากราคาสินค้าชนิดหนึ่งปรับตัวสูงขึ้น โดยปัจจัยอื่นคงที่ ปริมาณความต้องการซื้อ (อุปสงค์) จะเปลี่ยนแปลงอย่างไร?',
+                options: ['เพิ่มขึ้น', 'ลดลง', 'คงที่เท่าเดิม', 'เพิ่มขึ้นเป็นสองเท่า'],
+                correctIndex: 1,
+                explanation: 'ตามกฎของอุปสงค์ (Law of Demand) ราคาสินค้าและปริมาณความต้องการซื้อจะแปรผกผันกัน เมื่อราคาสูงขึ้น ผู้บริโภคจะซื้อน้อยลง'
+            },
+            {
+                id: 'q11',
+                subject: 'วิทยาศาสตร์และเทคโนโลยี',
+                question: 'น้ำบริสุทธิ์มีจุดเดือดที่ 100 องศาเซลเซียส ณ ความดันบรรยากาศมาตรฐาน (1 atm) ข้อความนี้ถูกหรือผิด?',
+                options: ['ถูก', 'ผิด'],
+                correctIndex: 0,
+                explanation: 'ถูกต้อง ที่ความดันบรรยากาศมาตรฐาน (1 atm หรือระดับน้ำทะเล) น้ำบริสุทธิ์จะเดือดที่อุณหภูมิ 100°C (212°F)'
+            },
+            {
+                id: 'q12',
+                subject: 'ภาษาอังกฤษ',
+                question: 'Which of the following words is closest in meaning to "UBIQUITOUS"?',
+                options: ['Rare', 'Omnipresent', 'Temporary', 'Ambiguous', 'Mysterious'],
+                correctIndex: 1,
+                explanation: 'Ubiquitous แปลว่า มีอยู่ทุกหนทุกแห่ง ซึ่งมีความหมายใกล้เคียงกับคำว่า Omnipresent มากที่สุด'
+            }
+        ];
+
+        const DEFAULT_HISTORY = [
+            {
+                id: 'h1',
+                date: new Date(Date.now() - 86400000 * 4).toISOString(),
+                subject: 'ภาษาอังกฤษ',
+                mode: 'practice',
+                score: 2,
+                total: 4,
+                percent: 50,
+                durationSec: 165,
+                subjectBreakdown: { 'ภาษาอังกฤษ': { correct: 2, total: 4 } }
+            },
+            {
+                id: 'h2',
+                date: new Date(Date.now() - 86400000 * 2).toISOString(),
+                subject: 'คณิตศาสตร์พื้นฐาน',
+                mode: 'mock',
+                score: 3,
+                total: 4,
+                percent: 75,
+                durationSec: 210,
+                subjectBreakdown: { 'คณิตศาสตร์พื้นฐาน': { correct: 3, total: 4 } }
+            },
+            {
+                id: 'h3',
+                date: new Date(Date.now() - 86400000 * 1).toISOString(),
+                subject: 'วิทยาศาสตร์และเทคโนโลยี',
+                mode: 'practice',
+                score: 3,
+                total: 3,
+                percent: 100,
+                durationSec: 120,
+                subjectBreakdown: { 'วิทยาศาสตร์และเทคโนโลยี': { correct: 3, total: 3 } }
+            },
+            {
+                id: 'h4',
+                date: new Date(Date.now() - 3600000 * 5).toISOString(),
+                subject: 'ทุกวิชา',
+                mode: 'mock',
+                score: 8,
+                total: 10,
+                percent: 80,
+                durationSec: 340,
+                subjectBreakdown: {
+                    'ภาษาอังกฤษ': { correct: 2, total: 3 },
+                    'คณิตศาสตร์พื้นฐาน': { correct: 3, total: 4 },
+                    'วิทยาศาสตร์และเทคโนโลยี': { correct: 2, total: 2 },
+                    'สังคมศึกษา': { correct: 1, total: 1 }
+                }
+            }
+        ];
+
+        const DEFAULT_WRONG_IDS = ['q1', 'q4', 'q12'];
+
+        // --- 2. APP STATE & CONSTANTS ---
+        const STORAGE_KEYS = {
+            QUESTIONS: 'examprep_questions_v2',
+            HISTORY: 'examprep_history_v2',
+            WRONG: 'examprep_wrong_v2',
+            REMOTE_SIG: 'examprep_remote_sig_v2'
+        };
+
+        const OPTION_LABELS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+        const MIN_OPTIONS = 2;
+        const MAX_OPTIONS = 8;
+
+        let questions = [];
+        let history = [];
+        let wrongIds = [];
+        let currentTab = 'dashboard';
+
+        // Active Exam State
+        let examState = null;
+        let examTimerInterval = null;
+        let lastResultReviewData = null;
+
+        // Chart.js Instances
+        let scoreTrendChart = null;
+        let subjectAccuracyChart = null;
+
+        // Modal Callback
+        let pendingModalConfirm = null;
+
+        // --- 3. INITIALIZATION & STORAGE ---
+        function initApp() {
+            loadData();
+            setupImageUploadEvents();
+            renderDynamicOptions(['', '', '', ''], 0);
+            switchTab('dashboard');
+            // Auto-sync from questions.json if hosted alongside index.html
+            syncFromQuestionsJson(false);
+        }
+
+        function loadData() {
+            try {
+                const savedQ = localStorage.getItem(STORAGE_KEYS.QUESTIONS);
+                const savedH = localStorage.getItem(STORAGE_KEYS.HISTORY);
+                const savedW = localStorage.getItem(STORAGE_KEYS.WRONG);
+
+                questions = savedQ ? JSON.parse(savedQ) : JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+                history = savedH ? JSON.parse(savedH) : JSON.parse(JSON.stringify(DEFAULT_HISTORY));
+                wrongIds = savedW ? JSON.parse(savedW) : [...DEFAULT_WRONG_IDS];
+
+                if (!Array.isArray(questions) || questions.length === 0) {
+                    questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+                }
+                if (!Array.isArray(history)) {
+                    history = JSON.parse(JSON.stringify(DEFAULT_HISTORY));
+                }
+                if (!Array.isArray(wrongIds)) {
+                    wrongIds = [...DEFAULT_WRONG_IDS];
+                }
+            } catch (e) {
+                console.error('Error loading localStorage data:', e);
+                questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+                history = JSON.parse(JSON.stringify(DEFAULT_HISTORY));
+                wrongIds = [...DEFAULT_WRONG_IDS];
+            }
+            updateStorageMeter();
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(questions));
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+                localStorage.setItem(STORAGE_KEYS.WRONG, JSON.stringify(wrongIds));
+                updateStorageMeter();
+                return true;
+            } catch (e) {
+                console.error('Error saving to localStorage:', e);
+                showToast('พื้นที่จัดเก็บข้อมูลเต็ม ไม่สามารถบันทึกได้ กรุณาลบรูปภาพบางส่วนออก', 'error');
+                return false;
+            }
+        }
+
+        function computeSimpleHash(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = ((hash << 5) - hash) + str.charCodeAt(i);
+                hash |= 0;
+            }
+            return String(hash) + '_' + str.length;
+        }
+
+        function updateRemoteSyncStatus(text, isConnected = false) {
+            const el = document.getElementById('remote-sync-status');
+            if (!el) return;
+            el.textContent = text;
+            el.className = isConnected
+                ? 'shrink-0 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium self-start sm:self-auto'
+                : 'shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 font-medium self-start sm:self-auto';
+        }
+
+        function validateAndNormalizeQuestions(rawList) {
+            if (!Array.isArray(rawList)) return [];
+            const valid = [];
+            rawList.forEach((item, idx) => {
+                if (
+                    item &&
+                    item.subject &&
+                    item.question &&
+                    Array.isArray(item.options) &&
+                    item.options.length >= MIN_OPTIONS &&
+                    item.options.length <= MAX_OPTIONS
+                ) {
+                    const safeCorrect = (typeof item.correctIndex === 'number' && item.correctIndex >= 0 && item.correctIndex < item.options.length)
+                        ? item.correctIndex
+                        : 0;
+                    valid.push({
+                        id: item.id ? String(item.id) : `q_remote_${idx}_${Date.now()}`,
+                        subject: String(item.subject),
+                        question: String(item.question),
+                        image: item.image || null,
+                        options: item.options.map(String),
+                        correctIndex: safeCorrect,
+                        explanation: item.explanation ? String(item.explanation) : 'ไม่มีคำอธิบายเพิ่มเติม'
+                    });
+                }
+            });
+            return valid;
+        }
+
+        async function syncFromQuestionsJson(isManual = false) {
+            try {
+                // Append timestamp query to avoid stale browser/CDN cache
+                const response = await fetch(`./questions.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (!response.ok) {
+                    updateRemoteSyncStatus('ใช้ข้อมูลในเครื่อง (ยังไม่พบ questions.json)', false);
+                    if (isManual) {
+                        showToast('ไม่พบไฟล์ questions.json ในโฟลเดอร์เดียวกับ index.html', 'info');
+                    }
+                    return;
+                }
+
+                const rawText = await response.text();
+                const parsed = JSON.parse(rawText);
+                const validQuestions = validateAndNormalizeQuestions(parsed);
+
+                if (validQuestions.length === 0) {
+                    updateRemoteSyncStatus('ไฟล์ questions.json ไม่มีข้อสอบที่ถูกต้อง', false);
+                    if (isManual) {
+                        showToast('พบไฟล์ questions.json แต่ไม่มีข้อสอบที่รูปแบบถูกต้อง', 'error');
+                    }
+                    return;
+                }
+
+                const remoteSig = computeSimpleHash(rawText);
+                const lastSyncedSig = localStorage.getItem(STORAGE_KEYS.REMOTE_SIG);
+
+                // Update local questions when remote file changed or when user clicks manual sync
+                if (isManual || remoteSig !== lastSyncedSig) {
+                    questions = validQuestions;
+                    localStorage.setItem(STORAGE_KEYS.REMOTE_SIG, remoteSig);
+                    saveData();
+
+                    // Refresh active views
+                    populateSubjectDropdowns();
+                    if (currentTab === 'dashboard') {
+                        renderDashboard();
+                    } else if (currentTab === 'exam' && (!examState || examState.finished)) {
+                        updateSetupQuestionCount();
+                    } else if (currentTab === 'bank') {
+                        renderQuestionBank();
+                    }
+
+                    showToast(`อัปเดตคลังข้อสอบจาก questions.json แล้ว (${validQuestions.length} ข้อ)`);
+                }
+
+                updateRemoteSyncStatus(`ซิงก์ questions.json แล้ว (${validQuestions.length} ข้อ)`, true);
+            } catch (err) {
+                // Graceful fallback when running locally via file:// or without questions.json
+                updateRemoteSyncStatus('ใช้ข้อมูลในเครื่อง (Local Mode)', false);
+                if (isManual) {
+                    showToast('ไม่สามารถโหลดไฟล์ questions.json ได้ในโหมดนี้ (ต้องเปิดผ่านเว็บ/GitHub Pages)', 'info');
+                }
+            }
+        }
+
+        function updateStorageMeter() {
+            try {
+                let totalBytes = 0;
+                for (let key of Object.values(STORAGE_KEYS)) {
+                    const val = localStorage.getItem(key) || '';
+                    totalBytes += val.length * 2; // UTF-16 approximation
+                }
+                const usedKB = Math.round(totalBytes / 1024);
+                const maxKB = 5000;
+                const percent = Math.min(100, Math.round((usedKB / maxKB) * 100));
+
+                const textEl = document.getElementById('storage-meter-text');
+                const barEl = document.getElementById('storage-meter-bar');
+                if (textEl) {
+                    textEl.textContent = `ใช้งานไป ${usedKB.toLocaleString()} KB / ${maxKB.toLocaleString()} KB (${percent}%)`;
+                }
+                if (barEl) {
+                    barEl.style.width = `${percent}%`;
+                    barEl.className = `h-full transition-all duration-300 ${percent > 80 ? 'bg-rose-500' : percent > 55 ? 'bg-amber-500' : 'bg-indigo-600'}`;
+                }
+            } catch (e) {
+                // Ignore storage calculation errors
+            }
+        }
+
+        // --- 4. NAVIGATION & UTILITIES ---
+        function switchTab(tabName) {
+            // Warn if leaving an active exam
+            if (currentTab === 'exam' && examState && !examState.finished && tabName !== 'exam') {
+                openModal(
+                    'ออกจากการทำข้อสอบ?',
+                    'คุณกำลังทำข้อสอบค้างอยู่ หากเปลี่ยนหน้าตอนนี้ความคืบหน้าจะไม่ถูกบันทึก ยืนยันหรือไม่?',
+                    () => {
+                        stopExamTimer();
+                        examState = null;
+                        performSwitchTab(tabName);
+                    }
+                );
+                return;
+            }
+            performSwitchTab(tabName);
+        }
+
+        function performSwitchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'hover:text-slate-900');
+            });
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
+                activeBtn.classList.remove('text-slate-600', 'hover:text-slate-900');
+            }
+
+            if (tabName === 'dashboard') {
+                renderDashboard();
+            } else if (tabName === 'exam') {
+                resetToExamSetup();
+            } else if (tabName === 'bank') {
+                populateSubjectDropdowns();
+                renderQuestionBank();
+                updateStorageMeter();
+            }
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatDuration(seconds) {
+            const s = Math.max(0, Math.floor(seconds));
+            const mins = Math.floor(s / 60);
+            const secs = s % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function formatDateThai(isoStr) {
+            try {
+                const d = new Date(isoStr);
+                return d.toLocaleDateString('th-TH', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch (e) {
+                return isoStr;
+            }
+        }
+
+        function getUniqueSubjects() {
+            const set = new Set(questions.map(q => q.subject).filter(Boolean));
+            return Array.from(set).sort((a, b) => a.localeCompare(b, 'th'));
+        }
+
+        function getModeLabel(mode) {
+            if (mode === 'practice') return 'โหมดฝึกหัด';
+            if (mode === 'mock') return 'จำลองสอบจริง';
+            if (mode === 'wrong') return 'ซ่อมข้อผิด';
+            return mode;
+        }
+
+        // --- 5. DASHBOARD RENDERING & CHARTS ---
+        function renderDashboard() {
+            const subjects = getUniqueSubjects();
+            document.getElementById('stat-total-questions').textContent = questions.length;
+            document.getElementById('stat-total-subjects').textContent = `${subjects.length} รายวิชา`;
+            document.getElementById('stat-total-attempts').textContent = history.length;
+
+            if (history.length > 0) {
+                const avg = Math.round(history.reduce((sum, h) => sum + h.percent, 0) / history.length);
+                const max = Math.max(...history.map(h => h.percent));
+                document.getElementById('stat-avg-score').textContent = `${avg}%`;
+                document.getElementById('stat-max-score').textContent = `${max}%`;
+            } else {
+                document.getElementById('stat-avg-score').textContent = '0%';
+                document.getElementById('stat-max-score').textContent = '0%';
+            }
+
+            // Compute Subject Accuracy from History
+            const subjectStats = {};
+            history.forEach(h => {
+                if (h.subjectBreakdown) {
+                    Object.entries(h.subjectBreakdown).forEach(([subj, data]) => {
+                        if (!subjectStats[subj]) subjectStats[subj] = { correct: 0, total: 0 };
+                        subjectStats[subj].correct += data.correct;
+                        subjectStats[subj].total += data.total;
+                    });
+                } else if (h.subject && h.subject !== 'ทุกวิชา') {
+                    if (!subjectStats[h.subject]) subjectStats[h.subject] = { correct: 0, total: 0 };
+                    subjectStats[h.subject].correct += h.score;
+                    subjectStats[h.subject].total += h.total;
+                }
+            });
+
+            const subjectLabels = Object.keys(subjectStats);
+            const subjectPercents = subjectLabels.map(s => {
+                const st = subjectStats[s];
+                return st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+            });
+
+            // Weakness Alert Banner (< 70%)
+            const weakSubjects = subjectLabels
+                .map((name, i) => ({ name, percent: subjectPercents[i] }))
+                .filter(item => item.percent < 70);
+
+            const alertBox = document.getElementById('weakness-alert');
+            if (weakSubjects.length > 0) {
+                alertBox.classList.remove('hidden');
+                const summary = weakSubjects.map(w => `${w.name} (${w.percent}%)`).join(', ');
+                document.getElementById('weakness-alert-text').textContent = `พบวิชาที่คะแนนเฉลี่ยต่ำกว่าเกณฑ์: ${summary}`;
+            } else {
+                alertBox.classList.add('hidden');
+            }
+
+            renderScoreTrendChart();
+            renderSubjectAccuracyChart(subjectLabels, subjectPercents);
+            renderHistoryTable();
+        }
+
+        function renderScoreTrendChart() {
+            const ctx = document.getElementById('scoreTrendChart');
+            if (!ctx) return;
+
+            if (scoreTrendChart) {
+                scoreTrendChart.destroy();
+            }
+
+            const recent = history.slice(-10);
+            const labels = recent.map((h, i) => `ครั้งที่ ${history.length - recent.length + i + 1}`);
+            const dataPoints = recent.map(h => h.percent);
+
+            scoreTrendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels.length ? labels : ['ยังไม่มีข้อมูล'],
+                    datasets: [{
+                        label: 'คะแนน (%)',
+                        data: dataPoints.length ? dataPoints : [0],
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#4f46e5',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        tension: 0.35,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { callback: val => val + '%' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderSubjectAccuracyChart(labels, percents) {
+            const ctx = document.getElementById('subjectAccuracyChart');
+            if (!ctx) return;
+
+            if (subjectAccuracyChart) {
+                subjectAccuracyChart.destroy();
+            }
+
+            const bgColors = percents.map(p =>
+                p < 60 ? 'rgba(225, 29, 72, 0.8)' :
+                p < 75 ? 'rgba(245, 158, 11, 0.85)' :
+                'rgba(16, 185, 129, 0.85)'
+            );
+
+            subjectAccuracyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels.length ? labels : ['ยังไม่มีข้อมูล'],
+                    datasets: [{
+                        label: 'ความถูกต้อง (%)',
+                        data: percents.length ? percents : [0],
+                        backgroundColor: bgColors.length ? bgColors : ['#cbd5e1'],
+                        borderRadius: 8,
+                        barThickness: 22
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { callback: val => val + '%' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderHistoryTable() {
+            const tbody = document.getElementById('history-table-body');
+            if (!tbody) return;
+
+            if (history.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-slate-400 text-sm">
+                            ยังไม่มีประวัติการทำข้อสอบ ลองกดปุ่ม "เริ่มทำข้อสอบเลย" เพื่อเก็บสถิติครั้งแรก
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const sorted = [...history].reverse();
+            tbody.innerHTML = sorted.map(h => {
+                const scoreColor = h.percent >= 80 ? 'bg-emerald-50 text-emerald-700' :
+                                   h.percent >= 60 ? 'bg-amber-50 text-amber-700' :
+                                   'bg-rose-50 text-rose-700';
+                return `
+                    <tr class="hover:bg-slate-50/70 transition-colors">
+                        <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${formatDateThai(h.date)}</td>
+                        <td class="py-3 px-4 font-medium text-slate-800">${escapeHtml(h.subject)}</td>
+                        <td class="py-3 px-4 text-slate-600">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">${getModeLabel(h.mode)}</span>
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${scoreColor}">${h.score}/${h.total} (${h.percent}%)</span>
+                        </td>
+                        <td class="py-3 px-4 text-right text-slate-500 font-mono text-xs">${formatDuration(h.durationSec)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function quickReviewWrong() {
+            switchTab('exam');
+            const wrongRadio = document.querySelector('input[name="exam-mode"][value="wrong"]');
+            if (wrongRadio) {
+                wrongRadio.checked = true;
+                toggleMockOptions();
+            }
+        }
+
+        function confirmClearHistory() {
+            if (history.length === 0) {
+                showToast('ไม่มีประวัติการสอบให้ล้าง', 'info');
+                return;
+            }
+            openModal(
+                'ล้างประวัติการสอบทั้งหมด?',
+                'ประวัติคะแนนและกราฟสถิติทั้งหมดจะถูกลบออก (ข้อสอบในคลังจะยังคงอยู่) ยืนยันหรือไม่?',
+                () => {
+                    history = [];
+                    wrongIds = [];
+                    saveData();
+                    renderDashboard();
+                    showToast('ล้างประวัติการสอบเรียบร้อยแล้ว');
+                },
+                true
+            );
+        }
+
+        function confirmResetData() {
+            openModal(
+                'รีเซ็ตเป็นข้อมูลตัวอย่างเริ่มต้น?',
+                'ข้อสอบและประวัติการสอบทั้งหมดจะถูกคืนค่ากลับเป็นข้อมูลตัวอย่างเริ่มต้น (รวมข้อสอบ 2 ตัวเลือก และ 5 ตัวเลือก) ยืนยันหรือไม่?',
+                () => {
+                    questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+                    history = JSON.parse(JSON.stringify(DEFAULT_HISTORY));
+                    wrongIds = [...DEFAULT_WRONG_IDS];
+                    saveData();
+                    renderDashboard();
+                    showToast('รีเซ็ตข้อมูลตัวอย่างเรียบร้อยแล้ว');
+                }
+            );
+        }
+
+        // --- 6. EXAM ENGINE LOGIC ---
+        function resetToExamSetup() {
+            stopExamTimer();
+            examState = null;
+            document.getElementById('exam-setup').classList.remove('hidden');
+            document.getElementById('exam-active').classList.add('hidden');
+            document.getElementById('exam-result').classList.add('hidden');
+
+            populateSubjectDropdowns();
+            updateSetupQuestionCount();
+            toggleMockOptions();
+        }
+
+        function populateSubjectDropdowns() {
+            const subjects = getUniqueSubjects();
+
+            // Exam Setup Subject Select
+            const setupSelect = document.getElementById('setup-subject');
+            if (setupSelect) {
+                const prev = setupSelect.value || 'all';
+                setupSelect.innerHTML = `<option value="all">ทุกวิชา (${questions.length} ข้อ)</option>` +
+                    subjects.map(s => {
+                        const cnt = questions.filter(q => q.subject === s).length;
+                        return `<option value="${escapeHtml(s)}">${escapeHtml(s)} (${cnt} ข้อ)</option>`;
+                    }).join('');
+                if (Array.from(setupSelect.options).some(o => o.value === prev)) {
+                    setupSelect.value = prev;
+                }
+            }
+
+            // Bank Filter Subject Select
+            const bankFilter = document.getElementById('bank-filter-subject');
+            if (bankFilter) {
+                const prev = bankFilter.value || 'all';
+                bankFilter.innerHTML = `<option value="all">ทุกวิชา</option>` +
+                    subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+                if (Array.from(bankFilter.options).some(o => o.value === prev)) {
+                    bankFilter.value = prev;
+                }
+            }
+
+            // Form Subject Datalist
+            const datalist = document.getElementById('subject-datalist');
+            if (datalist) {
+                datalist.innerHTML = subjects.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
+            }
+        }
+
+        function updateSetupQuestionCount() {
+            const subj = document.getElementById('setup-subject').value;
+            const pool = subj === 'all' ? questions : questions.filter(q => q.subject === subj);
+            const validWrongInPool = pool.filter(q => wrongIds.includes(q.id));
+
+            document.getElementById('setup-available-info').textContent =
+                `มีข้อสอบพร้อมใช้งาน ${pool.length} ข้อ (เคยทำผิดในหมวดนี้ ${validWrongInPool.length} ข้อ)`;
+
+            const badge = document.getElementById('wrong-count-badge');
+            if (badge) badge.textContent = `${validWrongInPool.length} ข้อ`;
+        }
+
+        function toggleMockOptions() {
+            const mode = document.querySelector('input[name="exam-mode"]:checked')?.value || 'practice';
+            const mockBox = document.getElementById('mock-options-box');
+            if (mode === 'mock') {
+                mockBox.classList.remove('hidden');
+            } else {
+                mockBox.classList.add('hidden');
+            }
+        }
+
+        function startExam() {
+            const subject = document.getElementById('setup-subject').value;
+            const mode = document.querySelector('input[name="exam-mode"]:checked')?.value || 'practice';
+            const minutes = Math.max(1, parseInt(document.getElementById('setup-minutes').value) || 10);
+            const shuffle = document.getElementById('setup-shuffle').checked;
+
+            let pool = subject === 'all'
+                ? questions.map(q => ({ ...q, options: [...q.options] }))
+                : questions.filter(q => q.subject === subject).map(q => ({ ...q, options: [...q.options] }));
+
+            if (mode === 'wrong') {
+                pool = pool.filter(q => wrongIds.includes(q.id));
+                if (pool.length === 0) {
+                    showToast('ไม่มีข้อที่เคยตอบผิดในหมวดหมู่นี้ ยอดเยี่ยมมาก!', 'info');
+                    return;
+                }
+            }
+
+            if (pool.length === 0) {
+                showToast('ยังไม่มีข้อสอบในหมวดหมู่นี้ กรุณาเพิ่มข้อสอบในคลังก่อน', 'error');
+                return;
+            }
+
+            if (mode === 'mock' && shuffle) {
+                pool = pool
+                    .map(q => {
+                        const indexedOpts = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+                        indexedOpts.sort(() => Math.random() - 0.5);
+                        return {
+                            ...q,
+                            options: indexedOpts.map(o => o.text),
+                            correctIndex: indexedOpts.findIndex(o => o.isCorrect)
+                        };
+                    })
+                    .sort(() => Math.random() - 0.5);
+            }
+
+            examState = {
+                mode,
+                subjectLabel: subject === 'all' ? 'ทุกวิชา' : subject,
+                questions: pool,
+                answers: new Array(pool.length).fill(null),
+                bookmarks: new Set(),
+                currentIndex: 0,
+                startTime: Date.now(),
+                elapsedSec: 0,
+                timeLimitSec: mode === 'mock' ? minutes * 60 : null,
+                finished: false
+            };
+
+            document.getElementById('exam-setup').classList.add('hidden');
+            document.getElementById('exam-result').classList.add('hidden');
+            document.getElementById('exam-active').classList.remove('hidden');
+
+            document.getElementById('active-mode-badge').textContent = getModeLabel(mode);
+            document.getElementById('active-subject-label').textContent = examState.subjectLabel;
+
+            startExamTimer();
+            renderCurrentQuestion();
+        }
+
+        function startExamTimer() {
+            stopExamTimer();
+            updateTimerDisplay();
+            examTimerInterval = setInterval(() => {
+                if (!examState || examState.finished) return;
+                examState.elapsedSec = Math.floor((Date.now() - examState.startTime) / 1000);
+                updateTimerDisplay();
+
+                if (examState.timeLimitSec !== null && examState.elapsedSec >= examState.timeLimitSec) {
+                    stopExamTimer();
+                    showToast('หมดเวลาทำข้อสอบ ระบบส่งคำตอบให้อัตโนมัติ', 'info');
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        function stopExamTimer() {
+            if (examTimerInterval) {
+                clearInterval(examTimerInterval);
+                examTimerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const timerEl = document.getElementById('exam-timer');
+            if (!timerEl || !examState) return;
+            if (examState.timeLimitSec !== null) {
+                const remaining = Math.max(0, examState.timeLimitSec - examState.elapsedSec);
+                timerEl.textContent = formatDuration(remaining);
+                timerEl.classList.toggle('text-rose-600', remaining <= 60);
+            } else {
+                timerEl.textContent = formatDuration(examState.elapsedSec);
+                timerEl.classList.remove('text-rose-600');
+            }
+        }
+
+        function renderCurrentQuestion() {
+            if (!examState) return;
+            const idx = examState.currentIndex;
+            const q = examState.questions[idx];
+            const total = examState.questions.length;
+            const userAnswer = examState.answers[idx];
+            const isInstantFeedback = examState.mode === 'practice' || examState.mode === 'wrong';
+
+            // Header & Progress
+            document.getElementById('q-number-badge').textContent = `ข้อที่ ${idx + 1} / ${total}`;
+            document.getElementById('q-subject-badge').textContent = q.subject;
+            const answeredCount = examState.answers.filter(a => a !== null).length;
+            document.getElementById('exam-progress-bar').style.width = `${Math.round((answeredCount / total) * 100)}%`;
+
+            // Bookmark Button
+            const isBookmarked = examState.bookmarks.has(idx);
+            const bmBtn = document.getElementById('btn-bookmark');
+            const bmText = document.getElementById('bookmark-text');
+            if (isBookmarked) {
+                bmBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-400 bg-amber-50 text-amber-700 text-xs font-medium transition-colors';
+                bmText.textContent = 'คั่นหน้าแล้ว';
+            } else {
+                bmBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium transition-colors';
+                bmText.textContent = 'คั่นหน้าไว้';
+            }
+
+            // Question Text & Image
+            document.getElementById('q-text').textContent = q.question;
+            const imgContainer = document.getElementById('q-image-container');
+            const imgEl = document.getElementById('q-image-preview');
+            if (q.image) {
+                imgEl.src = q.image;
+                imgContainer.classList.remove('hidden');
+            } else {
+                imgEl.src = '';
+                imgContainer.classList.add('hidden');
+            }
+
+            // Options
+            const optsContainer = document.getElementById('q-options');
+            optsContainer.innerHTML = q.options.map((optText, optIdx) => {
+                const isSelected = userAnswer === optIdx;
+                const isCorrect = optIdx === q.correctIndex;
+                let btnClasses = 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/30 text-slate-700';
+                let badgeClasses = 'bg-slate-100 text-slate-600';
+
+                if (isInstantFeedback && userAnswer !== null) {
+                    if (isCorrect) {
+                        btnClasses = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-medium';
+                        badgeClasses = 'bg-emerald-600 text-white';
+                    } else if (isSelected && !isCorrect) {
+                        btnClasses = 'border-rose-500 bg-rose-50 text-rose-900';
+                        badgeClasses = 'bg-rose-600 text-white';
+                    } else {
+                        btnClasses = 'border-slate-200 bg-slate-50/60 text-slate-400';
+                    }
+                } else if (isSelected) {
+                    btnClasses = 'border-indigo-600 bg-indigo-50 text-indigo-900 font-medium ring-1 ring-indigo-600';
+                    badgeClasses = 'bg-indigo-600 text-white';
+                }
+
+                const disabledAttr = (isInstantFeedback && userAnswer !== null) ? 'disabled' : '';
+
+                return `
+                    <button type="button" onclick="selectAnswer(${optIdx})" ${disabledAttr} class="w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3 ${btnClasses} disabled:cursor-default">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${badgeClasses}">${OPTION_LABELS[optIdx]}</span>
+                        <span class="text-sm sm:text-base pt-0.5 leading-relaxed">${escapeHtml(optText)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // Instant Explanation Box
+            const expBox = document.getElementById('q-explanation-box');
+            if (isInstantFeedback && userAnswer !== null) {
+                const isRight = userAnswer === q.correctIndex;
+                expBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-rose-50', 'border-rose-200');
+                if (isRight) {
+                    expBox.classList.add('bg-emerald-50', 'border-emerald-200');
+                    document.getElementById('q-explanation-title').innerHTML = '<span class="text-emerald-700">✅ ตอบถูกต้อง!</span>';
+                } else {
+                    expBox.classList.add('bg-rose-50', 'border-rose-200');
+                    document.getElementById('q-explanation-title').innerHTML = `<span class="text-rose-700">❌ ตอบผิด (คำตอบที่ถูกคือข้อ ${OPTION_LABELS[q.correctIndex]})</span>`;
+                }
+                document.getElementById('q-explanation-text').textContent = q.explanation;
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            // Prev / Next buttons
+            document.getElementById('btn-prev').disabled = idx === 0;
+            const nextBtn = document.getElementById('btn-next');
+            if (idx === total - 1) {
+                nextBtn.classList.add('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+            }
+
+            renderQuestionNavigator();
+        }
+
+        function selectAnswer(optIdx) {
+            if (!examState || examState.finished) return;
+            const isInstantFeedback = examState.mode === 'practice' || examState.mode === 'wrong';
+            if (isInstantFeedback && examState.answers[examState.currentIndex] !== null) return;
+
+            examState.answers[examState.currentIndex] = optIdx;
+            renderCurrentQuestion();
+        }
+
+        function toggleBookmark() {
+            if (!examState) return;
+            const idx = examState.currentIndex;
+            if (examState.bookmarks.has(idx)) {
+                examState.bookmarks.delete(idx);
+            } else {
+                examState.bookmarks.add(idx);
+            }
+            renderCurrentQuestion();
+        }
+
+        function prevQuestion() {
+            if (examState && examState.currentIndex > 0) {
+                examState.currentIndex--;
+                renderCurrentQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (examState && examState.currentIndex < examState.questions.length - 1) {
+                examState.currentIndex++;
+                renderCurrentQuestion();
+            }
+        }
+
+        function jumpToQuestion(idx) {
+            if (examState && idx >= 0 && idx < examState.questions.length) {
+                examState.currentIndex = idx;
+                renderCurrentQuestion();
+            }
+        }
+
+        function renderQuestionNavigator() {
+            const nav = document.getElementById('question-navigator');
+            if (!nav || !examState) return;
+
+            const total = examState.questions.length;
+            const answeredCount = examState.answers.filter(a => a !== null).length;
+            document.getElementById('nav-answered-count').textContent = `ตอบแล้ว ${answeredCount}/${total}`;
+
+            nav.innerHTML = examState.questions.map((q, idx) => {
+                const isCurrent = idx === examState.currentIndex;
+                const isAnswered = examState.answers[idx] !== null;
+                const isBookmarked = examState.bookmarks.has(idx);
+
+                let cls = 'bg-slate-100 text-slate-600 border border-slate-300 hover:bg-slate-200';
+                if (isAnswered) {
+                    cls = 'bg-indigo-600 text-white border border-indigo-600';
+                }
+                if (isBookmarked) {
+                    cls = isAnswered
+                        ? 'bg-indigo-600 text-white border-2 border-amber-400 ring-1 ring-amber-300'
+                        : 'bg-amber-50 text-amber-800 border-2 border-amber-400';
+                }
+                if (isCurrent) {
+                    cls += ' ring-2 ring-offset-1 ring-slate-800 font-bold';
+                }
+
+                return `<button type="button" onclick="jumpToQuestion(${idx})" class="h-9 rounded-lg text-xs font-medium transition-all ${cls}">${idx + 1}</button>`;
+            }).join('');
+        }
+
+        function confirmExitExam() {
+            openModal(
+                'ออกจากการทำข้อสอบ?',
+                'หากออกตอนนี้คะแนนจะไม่ถูกบันทึก ต้องการกลับไปหน้าตั้งค่าหรือไม่?',
+                () => resetToExamSetup()
+            );
+        }
+
+        function confirmSubmitExam() {
+            if (!examState) return;
+            const unanswered = examState.answers.filter(a => a === null).length;
+            const msg = unanswered > 0
+                ? `คุณยังมีข้อที่ไม่ได้ตอบจำนวน ${unanswered} ข้อ ต้องการส่งข้อสอบเลยหรือไม่?`
+                : 'คุณตอบครบทุกข้อแล้ว ยืนยันการส่งข้อสอบเพื่อตรวจคะแนนหรือไม่?';
+            openModal('ยืนยันการส่งข้อสอบ', msg, () => finishExam());
+        }
+
+        function finishExam() {
+            if (!examState) return;
+            stopExamTimer();
+            examState.finished = true;
+
+            let score = 0;
+            const total = examState.questions.length;
+            const subjectBreakdown = {};
+            const wrongSet = new Set(wrongIds);
+
+            const reviewItems = examState.questions.map((q, idx) => {
+                const userAns = examState.answers[idx];
+                const isCorrect = userAns === q.correctIndex;
+
+                if (!subjectBreakdown[q.subject]) {
+                    subjectBreakdown[q.subject] = { correct: 0, total: 0 };
+                }
+                subjectBreakdown[q.subject].total++;
+
+                if (isCorrect) {
+                    score++;
+                    subjectBreakdown[q.subject].correct++;
+                    wrongSet.delete(q.id);
+                } else {
+                    wrongSet.add(q.id);
+                }
+
+                return {
+                    index: idx,
+                    question: q,
+                    userAnswer: userAns,
+                    isCorrect,
+                    isBookmarked: examState.bookmarks.has(idx)
+                };
+            });
+
+            wrongIds = Array.from(wrongSet);
+            const percent = total > 0 ? Math.round((score / total) * 100) : 0;
+
+            const attemptRecord = {
+                id: 'h_' + Date.now(),
+                date: new Date().toISOString(),
+                subject: examState.subjectLabel,
+                mode: examState.mode,
+                score,
+                total,
+                percent,
+                durationSec: examState.elapsedSec,
+                subjectBreakdown
+            };
+
+            history.push(attemptRecord);
+            saveData();
+
+            lastResultReviewData = reviewItems;
+
+            // Show Result Screen
+            document.getElementById('exam-active').classList.add('hidden');
+            document.getElementById('exam-result').classList.remove('hidden');
+
+            document.getElementById('result-emoji').textContent = percent >= 80 ? '🏆' : percent >= 60 ? '👍' : '💪';
+            document.getElementById('result-subtitle').textContent = `${examState.subjectLabel} • ${getModeLabel(examState.mode)}`;
+            document.getElementById('res-score').textContent = `${score}/${total}`;
+            document.getElementById('res-percent').textContent = `${percent}%`;
+            document.getElementById('res-time').textContent = formatDuration(examState.elapsedSec);
+
+            filterResultReview('all');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filterResultReview(filterType) {
+            if (!lastResultReviewData) return;
+
+            document.querySelectorAll('.res-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
+            });
+            const activeBtn = document.getElementById(`filter-res-${filterType}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-indigo-600', 'text-white');
+                activeBtn.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
+            }
+
+            let items = lastResultReviewData;
+            if (filterType === 'wrong') items = items.filter(i => !i.isCorrect);
+            if (filterType === 'bookmarked') items = items.filter(i => i.isBookmarked);
+
+            const container = document.getElementById('result-review-list');
+            if (items.length === 0) {
+                container.innerHTML = `<div class="py-8 text-center text-slate-400 text-sm">ไม่มีรายการข้อสอบในตัวกรองนี้</div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(item => {
+                const q = item.question;
+                const statusBadge = item.isCorrect
+                    ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">✓ ตอบถูก</span>'
+                    : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">✕ ตอบผิด</span>';
+                const bmBadge = item.isBookmarked
+                    ? '<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">🔖 คั่นหน้า</span>'
+                    : '';
+
+                const userAnsText = item.userAnswer !== null
+                    ? `${OPTION_LABELS[item.userAnswer]}. ${escapeHtml(q.options[item.userAnswer])}`
+                    : 'ไม่ได้ตอบ';
+                const correctAnsText = `${OPTION_LABELS[q.correctIndex]}. ${escapeHtml(q.options[q.correctIndex])}`;
+
+                return `
+                    <div class="p-4 sm:p-5 rounded-xl border ${item.isCorrect ? 'border-emerald-200 bg-emerald-50/20' : 'border-rose-200 bg-rose-50/20'} space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-xs font-bold text-slate-700">ข้อที่ ${item.index + 1}</span>
+                                <span class="px-2 py-0.5 rounded-md text-xs bg-slate-100 text-slate-600">${escapeHtml(q.subject)}</span>
+                                ${statusBadge}
+                                ${bmBadge}
+                            </div>
+                        </div>
+                        <p class="text-sm sm:text-base font-medium text-slate-800">${escapeHtml(q.question)}</p>
+                        ${q.image ? `
+                            <div>
+                                <img src="${q.image}" alt="รูปภาพประกอบโจทย์" onclick="openLightbox(this.src)" class="max-h-48 rounded-lg border border-slate-200 bg-white cursor-zoom-in object-contain">
+                            </div>
+                        ` : ''}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                            <div class="p-2.5 rounded-lg ${item.isCorrect ? 'bg-emerald-100/70 text-emerald-900' : 'bg-rose-100/70 text-rose-900'}">
+                                <span class="font-semibold">คำตอบของคุณ:</span> ${userAnsText}
+                            </div>
+                            <div class="p-2.5 rounded-lg bg-emerald-100/70 text-emerald-900">
+                                <span class="font-semibold">เฉลยที่ถูกต้อง:</span> ${correctAnsText}
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-700">
+                            <span class="font-semibold text-indigo-700">คำอธิบาย:</span> ${escapeHtml(q.explanation)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- 7. QUESTION BANK & IMAGE UPLOAD ---
+        function renderQuestionBank() {
+            const search = (document.getElementById('bank-search')?.value || '').toLowerCase().trim();
+            const subjectFilter = document.getElementById('bank-filter-subject')?.value || 'all';
+            const onlyWithImage = document.getElementById('bank-filter-image')?.checked || false;
+
+            const filtered = questions.filter(q => {
+                if (subjectFilter !== 'all' && q.subject !== subjectFilter) return false;
+                if (onlyWithImage && !q.image) return false;
+                if (search) {
+                    const haystack = `${q.subject} ${q.question} ${q.explanation} ${q.options.join(' ')}`.toLowerCase();
+                    if (!haystack.includes(search)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById('bank-list-count').textContent = `แสดง ${filtered.length} ข้อ (จากทั้งหมด ${questions.length} ข้อ)`;
+
+            const container = document.getElementById('bank-question-list');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-400 text-sm">
+                        ไม่พบข้อสอบที่ตรงกับเงื่อนไขการค้นหา
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(q => `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 hover:border-indigo-200 transition-colors">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-lg">${escapeHtml(q.subject)}</span>
+                            <span class="px-2 py-1 bg-slate-100 text-slate-600 text-xs font-medium rounded-lg">${q.options.length} ตัวเลือก</span>
+                            ${q.image ? '<span class="px-2 py-1 bg-sky-50 text-sky-700 text-xs font-medium rounded-lg flex items-center gap-1">🖼️ มีรูปภาพ</span>' : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="editQuestion('${q.id}')" class="px-2.5 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">แก้ไข</button>
+                            <button onclick="confirmDeleteQuestion('${q.id}')" class="px-2.5 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">ลบ</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="flex-1 space-y-2">
+                            <p class="text-sm font-medium text-slate-800 leading-relaxed">${escapeHtml(q.question)}</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                                ${q.options.map((opt, idx) => `
+                                    <div class="px-2.5 py-1.5 rounded-lg ${idx === q.correctIndex ? 'bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200' : 'bg-slate-50 text-slate-600'}">
+                                        ${OPTION_LABELS[idx]}. ${escapeHtml(opt)} ${idx === q.correctIndex ? '✓' : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ${q.image ? `
+                            <div class="shrink-0">
+                                <img src="${q.image}" alt="รูปประกอบ" onclick="openLightbox(this.src)" class="w-24 h-24 object-cover rounded-xl border border-slate-200 bg-slate-50 cursor-zoom-in hover:opacity-90 transition-opacity">
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="text-xs text-slate-500 bg-slate-50 p-2.5 rounded-xl">
+                        <span class="font-semibold text-slate-700">เฉลย:</span> ${escapeHtml(q.explanation)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- DYNAMIC OPTIONS FORM HELPERS ---
+        function getDynamicOptionsFromDOM() {
+            const inputs = document.querySelectorAll('.dynamic-opt-input');
+            const values = Array.from(inputs).map(el => el.value);
+            const checkedRadio = document.querySelector('input[name="correct-option"]:checked');
+            const correctIdx = checkedRadio ? parseInt(checkedRadio.value, 10) : 0;
+            return { values, correctIdx };
+        }
+
+        function renderDynamicOptions(values = ['', '', '', ''], correctIdx = 0) {
+            const container = document.getElementById('dynamic-options-container');
+            if (!container) return;
+
+            const safeCorrect = Math.max(0, Math.min(correctIdx, values.length - 1));
+
+            container.innerHTML = values.map((val, idx) => {
+                const escapedVal = escapeHtml(val);
+                const canDelete = values.length > MIN_OPTIONS;
+                return `
+                    <div class="flex items-center gap-2">
+                        <input type="radio" name="correct-option" value="${idx}" required ${idx === safeCorrect ? 'checked' : ''} class="w-4 h-4 text-indigo-600 focus:ring-indigo-500 shrink-0" title="เลือกเป็นคำตอบที่ถูกต้อง">
+                        <span class="text-xs font-bold text-slate-500 w-5 text-center shrink-0">${OPTION_LABELS[idx]}.</span>
+                        <input type="text" value="${escapedVal}" required placeholder="ตัวเลือก ${OPTION_LABELS[idx]}" class="dynamic-opt-input flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500">
+                        <button type="button" onclick="removeOptionInput(${idx})" ${!canDelete ? 'disabled' : ''} title="${canDelete ? 'ลบตัวเลือกนี้' : 'ต้องมีอย่างน้อย 2 ตัวเลือก'}" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400 disabled:cursor-not-allowed transition-colors shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            const countLabel = document.getElementById('option-count-label');
+            if (countLabel) countLabel.textContent = `${values.length} / ${MAX_OPTIONS} ตัวเลือก`;
+
+            const addBtn = document.getElementById('btn-add-option');
+            if (addBtn) {
+                addBtn.disabled = values.length >= MAX_OPTIONS;
+                addBtn.classList.toggle('opacity-40', values.length >= MAX_OPTIONS);
+                addBtn.classList.toggle('cursor-not-allowed', values.length >= MAX_OPTIONS);
+            }
+        }
+
+        function addOptionInput() {
+            const { values, correctIdx } = getDynamicOptionsFromDOM();
+            if (values.length >= MAX_OPTIONS) {
+                showToast(`เพิ่มได้สูงสุด ${MAX_OPTIONS} ตัวเลือก (A-${OPTION_LABELS[MAX_OPTIONS - 1]})`, 'info');
+                return;
+            }
+            values.push('');
+            renderDynamicOptions(values, correctIdx);
+            const inputs = document.querySelectorAll('.dynamic-opt-input');
+            if (inputs.length) inputs[inputs.length - 1].focus();
+        }
+
+        function removeOptionInput(idxToRemove) {
+            const { values, correctIdx } = getDynamicOptionsFromDOM();
+            if (values.length <= MIN_OPTIONS) return;
+
+            values.splice(idxToRemove, 1);
+            let newCorrectIdx = correctIdx;
+            if (idxToRemove < correctIdx) {
+                newCorrectIdx = correctIdx - 1;
+            } else if (idxToRemove === correctIdx) {
+                newCorrectIdx = Math.min(correctIdx, values.length - 1);
+            }
+            renderDynamicOptions(values, newCorrectIdx);
+        }
+
+        function applyOptionPreset(count) {
+            const { values, correctIdx } = getDynamicOptionsFromDOM();
+            let nextValues = [];
+
+            if (count === 2) {
+                const isAllEmpty = values.every(v => v.trim() === '');
+                nextValues = isAllEmpty ? ['ถูก', 'ผิด'] : [values[0] || 'ถูก', values[1] || 'ผิด'];
+            } else {
+                for (let i = 0; i < count; i++) {
+                    nextValues.push(values[i] !== undefined ? values[i] : '');
+                }
+            }
+
+            const newCorrectIdx = Math.min(correctIdx, count - 1);
+            renderDynamicOptions(nextValues, newCorrectIdx);
+        }
+
+        function saveQuestion(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-question-id').value;
+            const subject = document.getElementById('q-input-subject').value.trim();
+            const questionText = document.getElementById('q-input-text').value.trim();
+            const imageData = document.getElementById('q-input-image-data').value || null;
+            const { values, correctIdx } = getDynamicOptionsFromDOM();
+            const options = values.map(v => v.trim());
+
+            if (options.length < MIN_OPTIONS || options.some(o => !o)) {
+                showToast('กรุณากรอกตัวเลือกให้ครบถ้วน (อย่างน้อย 2 ตัวเลือก)', 'error');
+                return;
+            }
+
+            const correctIndex = Math.max(0, Math.min(correctIdx, options.length - 1));
+            const explanation = document.getElementById('q-input-explanation').value.trim();
+
+            if (editId) {
+                const idx = questions.findIndex(q => q.id === editId);
+                if (idx !== -1) {
+                    questions[idx] = {
+                        ...questions[idx],
+                        subject,
+                        question: questionText,
+                        image: imageData,
+                        options,
+                        correctIndex,
+                        explanation
+                    };
+                    if (saveData()) {
+                        showToast('อัปเดตข้อสอบเรียบร้อยแล้ว');
+                    }
+                }
+            } else {
+                const newQ = {
+                    id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    subject,
+                    question: questionText,
+                    image: imageData,
+                    options,
+                    correctIndex,
+                    explanation
+                };
+                questions.unshift(newQ);
+                if (saveData()) {
+                    showToast('เพิ่มข้อสอบใหม่ลงคลังเรียบร้อยแล้ว');
+                }
+            }
+
+            resetQuestionForm();
+            populateSubjectDropdowns();
+            renderQuestionBank();
+        }
+
+        function editQuestion(id) {
+            const q = questions.find(item => item.id === id);
+            if (!q) return;
+
+            document.getElementById('edit-question-id').value = q.id;
+            document.getElementById('q-input-subject').value = q.subject;
+            document.getElementById('q-input-text').value = q.question;
+
+            if (q.image) {
+                setFormImagePreview(q.image);
+            } else {
+                clearFormImage();
+            }
+
+            renderDynamicOptions([...q.options], q.correctIndex);
+            document.getElementById('q-input-explanation').value = q.explanation;
+
+            document.getElementById('form-title').textContent = 'แก้ไขข้อสอบ';
+            document.getElementById('btn-save-question').textContent = 'บันทึกการแก้ไข';
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+
+            document.getElementById('question-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function confirmDeleteQuestion(id) {
+            openModal(
+                'ลบข้อสอบนี้?',
+                'ต้องการลบข้อสอบนี้ออกจากคลังอย่างถาวรหรือไม่?',
+                () => {
+                    questions = questions.filter(q => q.id !== id);
+                    wrongIds = wrongIds.filter(wid => wid !== id);
+                    saveData();
+                    populateSubjectDropdowns();
+                    renderQuestionBank();
+                    showToast('ลบข้อสอบเรียบร้อยแล้ว');
+                },
+                true
+            );
+        }
+
+        function resetQuestionForm() {
+            document.getElementById('question-form').reset();
+            document.getElementById('edit-question-id').value = '';
+            clearFormImage();
+            renderDynamicOptions(['', '', '', ''], 0);
+            document.getElementById('form-title').textContent = 'เพิ่มข้อสอบใหม่';
+            document.getElementById('btn-save-question').textContent = 'บันทึกข้อสอบลงคลัง';
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+        }
+
+        // --- IMAGE UPLOAD, COMPRESSION, DRAG & DROP, PASTE ---
+        function setupImageUploadEvents() {
+            const dropzone = document.getElementById('image-dropzone');
+            if (dropzone) {
+                ['dragenter', 'dragover'].forEach(evtName => {
+                    dropzone.addEventListener(evtName, e => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        dropzone.classList.add('border-indigo-500', 'bg-indigo-50/50');
+                    });
+                });
+                ['dragleave', 'drop'].forEach(evtName => {
+                    dropzone.addEventListener(evtName, e => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        dropzone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+                    });
+                });
+                dropzone.addEventListener('drop', e => {
+                    const file = e.dataTransfer?.files?.[0];
+                    if (file && file.type.startsWith('image/')) {
+                        processImageFile(file);
+                    } else if (file) {
+                        showToast('กรุณาอัปโหลดไฟล์รูปภาพเท่านั้น (JPEG, PNG, WebP)', 'error');
+                    }
+                });
+            }
+
+            // Paste image from clipboard when on Bank tab
+            document.addEventListener('paste', e => {
+                if (currentTab !== 'bank') return;
+                const items = e.clipboardData?.items;
+                if (!items) return;
+                for (let item of items) {
+                    if (item.type.startsWith('image/')) {
+                        const file = item.getAsFile();
+                        if (file) {
+                            processImageFile(file);
+                            showToast('วางรูปภาพจากคลิปบอร์ดแล้ว');
+                        }
+                        break;
+                    }
+                }
+            });
+        }
+
+        function handleImageSelect(event) {
+            const file = event.target.files?.[0];
+            if (file) {
+                processImageFile(file);
+            }
+            event.target.value = '';
+        }
+
+        function processImageFile(file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const maxWidth = 800;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+                    setFormImagePreview(compressedDataUrl);
+                };
+                img.onerror = function () {
+                    showToast('ไม่สามารถอ่านไฟล์รูปภาพนี้ได้', 'error');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setFormImagePreview(dataUrl) {
+            document.getElementById('q-input-image-data').value = dataUrl;
+            document.getElementById('form-image-preview').src = dataUrl;
+            const sizeKB = Math.max(1, Math.round((dataUrl.length * 3 / 4) / 1024));
+            document.getElementById('form-image-size').textContent = `ขนาดไฟล์ ~${sizeKB} KB`;
+            document.getElementById('image-upload-placeholder').classList.add('hidden');
+            document.getElementById('image-preview-box').classList.remove('hidden');
+        }
+
+        function clearFormImage() {
+            document.getElementById('q-input-image-data').value = '';
+            document.getElementById('form-image-preview').src = '';
+            document.getElementById('form-image-size').textContent = '';
+            document.getElementById('image-upload-placeholder').classList.remove('hidden');
+            document.getElementById('image-preview-box').classList.add('hidden');
+        }
+
+        // --- EXPORT / IMPORT JSON ---
+        function exportQuestionsJSON() {
+            const blob = new Blob([JSON.stringify(questions, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'questions.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`ส่งออกไฟล์ questions.json (${questions.length} ข้อ) แล้ว พร้อมอัปโหลดขึ้น GitHub`);
+        }
+
+        function importQuestionsJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported)) {
+                        showToast('รูปแบบไฟล์ JSON ไม่ถูกต้อง (ต้องเป็น Array ของข้อสอบ)', 'error');
+                        return;
+                    }
+
+                    let addedCount = 0;
+                    imported.forEach(item => {
+                        if (item.subject && item.question && Array.isArray(item.options) && item.options.length >= MIN_OPTIONS && item.options.length <= MAX_OPTIONS) {
+                            const safeCorrect = (typeof item.correctIndex === 'number' && item.correctIndex >= 0 && item.correctIndex < item.options.length)
+                                ? item.correctIndex
+                                : 0;
+                            questions.unshift({
+                                id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                                subject: String(item.subject),
+                                question: String(item.question),
+                                image: item.image || null,
+                                options: item.options.map(String),
+                                correctIndex: safeCorrect,
+                                explanation: item.explanation ? String(item.explanation) : 'ไม่มีคำอธิบายเพิ่มเติม'
+                            });
+                            addedCount++;
+                        }
+                    });
+
+                    if (addedCount > 0) {
+                        saveData();
+                        populateSubjectDropdowns();
+                        renderQuestionBank();
+                        showToast(`นำเข้าข้อสอบสำเร็จ ${addedCount} ข้อ`);
+                    } else {
+                        showToast('ไม่พบข้อสอบที่รูปแบบถูกต้องในไฟล์นี้', 'error');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showToast('อ่านไฟล์ JSON ไม่สำเร็จ กรุณาตรวจสอบโครงสร้างไฟล์', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // --- 8. MODAL, LIGHTBOX & TOAST ---
+        function openModal(title, message, onConfirm, isDanger = false) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            pendingModalConfirm = onConfirm;
+
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.className = isDanger
+                ? 'px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-xl transition-colors'
+                : 'px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl transition-colors';
+
+            confirmBtn.onclick = () => {
+                const cb = pendingModalConfirm;
+                closeModal();
+                if (typeof cb === 'function') cb();
+            };
+
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            pendingModalConfirm = null;
+        }
+
+        function openLightbox(src) {
+            if (!src) return;
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox-modal').classList.add('hidden');
+            document.getElementById('lightbox-img').src = '';
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const colorClass = type === 'error'
+                ? 'bg-rose-600 text-white'
+                : type === 'info'
+                ? 'bg-slate-800 text-white'
+                : 'bg-emerald-600 text-white';
+
+            toast.className = `${colorClass} px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in pointer-events-auto`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Start Application on Window Load
+        window.onload = initApp;
+    </script>
+</body>
+</html>
